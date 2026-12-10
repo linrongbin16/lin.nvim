@@ -77,7 +77,7 @@ local function get_cursor_winopts()
     preview = {
       default = "bat",
       border = border,
-      horizontal = "left:66%",
+      horizontal = "left:60%",
     },
   }
   -- print(string.format("3-res:%s", vim.inspect(result)))
