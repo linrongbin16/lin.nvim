@@ -76,13 +76,6 @@ neovim_configs() {
 	backup $HOME/.config/nvim
 	ln -s $NVIM_HOME $HOME/.config/nvim
 
-	# nvim-lspconfig
-	# local nvim_lspconfig_home="$NVIM_HOME/lua/configs/neovim/nvim-lspconfig"
-	# local nvim_lspconfig_setup_handlers="$nvim_lspconfig_home/setup_handlers.lua"
-	# if [ ! -f $nvim_lspconfig_setup_handlers ]; then
-	#   cp $nvim_lspconfig_home/setup_handlers_sample.lua $nvim_lspconfig_setup_handlers
-	# fi
-
 	# conform.nvim
 	local conform_home="$NVIM_HOME/lua/configs/stevearc/conform-nvim"
 	local conform_formatters_by_ft="$conform_home/formatters_by_ft.lua"
