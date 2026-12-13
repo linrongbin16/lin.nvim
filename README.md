@@ -71,9 +71,9 @@ And that's all of it.
   .\install.ps1
   ```
 
-### Patched Font
+### Nerd Font
 
-Patched font is mandatory for displaying icons. Please following below steps:
+Nerd font is mandatory for displaying icons. Please following below steps:
 
 1. Install a [nerd font](https://www.nerdfonts.com/font-downloads).
 2. Configure the nerd font for your terminal ([gnome-terminal](https://help.gnome.org/users/gnome-terminal/stable/), [item2](https://iterm2.com/), [windows terminal](https://github.com/microsoft/terminal), [kitty](https://sw.kovidgoyal.net/kitty/), [alacritty](https://github.com/alacritty/alacritty), [wezterm](https://wezfurlong.org/wezterm/), etc), or set the [`guifont`](https://neovim.io/doc/user/options.html#'guifont') option for Neovim GUI client.
