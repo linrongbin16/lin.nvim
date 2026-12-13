@@ -7,67 +7,57 @@ NVIM_HOME=$HOME/.nvim
 
 . "$NVIM_HOME/inst/util.sh"
 
-# dependency
+DOTFILES_HOME=$HOME/.dotfiles
+DOTFILES_URL=https://github.com/linrongbin16/dotfiles
 
-OS="$(uname -s)"
-IS_LINUX=0
-IS_MAC=0
-case "$OS" in
-Linux)
-	IS_LINUX=1
-	;;
-Darwin)
-	IS_MAC=1
-	;;
-esac
+dotfiles_upstream() {
+	git -C "$DOTFILES_HOME" remote get-url origin 2>/dev/null |
+		sed -e 's#^git@github.com:#https://github.com/#' \
+			-e 's#^ssh://git@github.com/#https://github.com/#' \
+			-e 's#\.git$##' \
+			-e 's#/$##'
+}
 
-core_deps() {
-	info "install for $OS"
-
-	case "$OS" in
-	Linux)
-		if [ -f "/etc/arch-release" ] || [ -f "/etc/artix-release" ]; then
-			. "$NVIM_HOME/inst/pacman.sh"
-		elif [ -f "/etc/fedora-release" ] || [ -f "/etc/redhat-release" ]; then
-			. "$NVIM_HOME/inst/dnf.sh"
-		else
-			. "$NVIM_HOME/inst/apt.sh"
-		fi
-		;;
-	Darwin)
-		. "$NVIM_HOME/inst/brew.sh"
-		;;
-	*)
-		info "$OS is not supported, exit..."
-		exit 1
-		;;
+backup_dotfiles() {
+	local now ms
+	ms="$(date +%N 2>/dev/null || true)"
+	case "$ms" in
+	'' | *[!0-9]*) ms=000 ;;
 	esac
+	now="$(date +%Y%m%d-%H%M%S).${ms:0:3}"
+	local dest="$DOTFILES_HOME.bak-$now"
+	info "backup '$DOTFILES_HOME' to '$dest'"
+	mv "$DOTFILES_HOME" "$dest"
 }
 
-# js_deps() {
-#   install "install_bun" "bun"
-#   install "install_deno" "deno"
-# }
-
-go_deps() {
-	info "install go modern commands"
-	if [ "$IS_MAC" != "1" ]; then
-		install "install_gtrash" "gtrash"
+sync_dotfiles() {
+	if [ -e "$DOTFILES_HOME" ]; then
+		if [ "$(dotfiles_upstream)" = "$DOTFILES_URL" ]; then
+			info "pull latest dotfiles from '$DOTFILES_URL'"
+			git -C "$DOTFILES_HOME" pull --ff-only || {
+				err "failed to pull dotfiles"
+				exit 1
+			}
+		else
+			backup_dotfiles
+		fi
+	fi
+	if [ ! -e "$DOTFILES_HOME" ]; then
+		info "clone dotfiles from '$DOTFILES_URL'"
+		git clone "$DOTFILES_URL" "$DOTFILES_HOME" || {
+			err "failed to clone dotfiles"
+			exit 1
+		}
 	fi
 }
 
-rust_deps() {
-	info "install rust modern commands"
-	install "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y" "cargo"
-	install "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y" "rustc"
-	if [ -f $HOME/.cargo/env ]; then
-		. "$HOME/.cargo/env"
-	fi
-	install "cargo install fd-find" "fd"
-	install "cargo install ripgrep" "rg"
-	install "cargo install --locked bat" "bat"
-	install "cargo install eza" "eza"
-	# install "cargo install --locked tree-sitter-cli" "tree-sitter"
+install_dotfiles() {
+	sync_dotfiles
+	info "install dotfiles"
+	pushd "$DOTFILES_HOME" >/dev/null
+	./install || exit 1
+	popd >/dev/null
+	cd "$NVIM_HOME"
 }
 
 neovim_configs() {
@@ -76,40 +66,16 @@ neovim_configs() {
 	backup $HOME/.config/nvim
 	ln -s $NVIM_HOME $HOME/.config/nvim
 
-	# nvim-lspconfig
-	# local nvim_lspconfig_home="$NVIM_HOME/lua/configs/neovim/nvim-lspconfig"
-	# local nvim_lspconfig_setup_handlers="$nvim_lspconfig_home/setup_handlers.lua"
-	# if [ ! -f $nvim_lspconfig_setup_handlers ]; then
-	#   cp $nvim_lspconfig_home/setup_handlers_sample.lua $nvim_lspconfig_setup_handlers
-	# fi
-
 	# conform.nvim
 	local conform_home="$NVIM_HOME/lua/configs/stevearc/conform-nvim"
 	local conform_formatters_by_ft="$conform_home/formatters_by_ft.lua"
 	if [ ! -f $conform_formatters_by_ft ]; then
 		cp $conform_home/formatters_by_ft_sample.lua $conform_formatters_by_ft
 	fi
-
-	# # mason-null-ls.nvim
-	# local mason_null_ls_home="$NVIM_HOME/lua/configs/jay-babu/mason-null-ls-nvim"
-	# local mason_null_ls_setup_handlers="$mason_null_ls_home/setup_handlers.lua"
-	# if [ ! -f $mason_null_ls_setup_handlers ]; then
-	# 	cp $mason_null_ls_home/setup_handlers_sample.lua $mason_null_ls_setup_handlers
-	# fi
-
-	# # nvim-lint
-	# local nvim_lint_home="$NVIM_HOME/lua/configs/mfussenegger/nvim-lint"
-	# local nvim_lint_linters_by_ft="$nvim_lint_home/linters_by_ft.lua"
-	# if [ ! -f $nvim_lint_linters_by_ft ]; then
-	#     cp $nvim_lint_home/linters_by_ft_sample.lua $nvim_lint_linters_by_ft
-	# fi
 }
 
 main() {
-	core_deps
-	# js_deps
-	go_deps
-	rust_deps
+	install_dotfiles
 	neovim_configs
 }
 
