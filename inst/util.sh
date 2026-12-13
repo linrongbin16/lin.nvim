@@ -12,14 +12,6 @@ err() {
 	info "error! $content"
 }
 
-skip_info() {
-	local old="$IFS"
-	IFS='/'
-	local target="'$*'"
-	info "$target already exist, skip..."
-	IFS=$old
-}
-
 backup() {
 	local src=$1
 	if [[ -f "$src" || -d "$src" ]]; then
@@ -28,26 +20,3 @@ backup() {
 		mv $src $target
 	fi
 }
-
-install() {
-	local command="$1"
-	local target="$2"
-	if ! type "$target" >/dev/null 2>&1; then
-		info "install '$target' with command: '$command'"
-		eval "$command"
-	else
-		skip_info $target
-	fi
-}
-
-install_gtrash() {
-	go install github.com/umlx5h/gtrash@latest
-}
-
-# install_bun() {
-# 	curl -fsSL https://bun.com/install | bash
-# }
-
-# install_deno() {
-# 	curl -fsSL https://deno.land/install.sh | sh -s -- -y
-# }

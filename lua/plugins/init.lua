@@ -159,30 +159,6 @@ local M = {
     dependencies = { "neovim/nvim-lspconfig", "mason-org/mason.nvim" },
     config = plugin.config("mason-org/mason-lspconfig.nvim"),
   },
-  {
-    "nvimtools/none-ls.nvim",
-    event = { VeryLazy, BufReadPre, BufNewFile },
-    cmd = { "NullLsInfo", "NullLsLog" },
-    dependencies = "neovim/nvim-lspconfig",
-    config = plugin.config("nvimtools/none-ls.nvim"),
-  },
-  {
-    "jay-babu/mason-null-ls.nvim",
-    event = { VeryLazy, BufReadPre, BufNewFile },
-    cmd = {
-      "NullLsInstall",
-      "NoneLsInstall",
-      "NullLsUninstall",
-      "NoneLsUninstall",
-    },
-    dependencies = {
-      "neovim/nvim-lspconfig",
-      "mason-org/mason.nvim",
-      "mason-org/mason-lspconfig.nvim",
-      "nvimtools/none-ls.nvim",
-    },
-    config = plugin.config("jay-babu/mason-null-ls.nvim"),
-  },
 
   -- ---- AUTO-COMPLETE ----
 
