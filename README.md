@@ -12,10 +12,7 @@
 
 - [Introduction](#introduction)
 - [Get started](#get-started)
-  - [MacOS/Linux](#macoslinux)
-  - [Windows](#windows)
-  - [Patched Font](#patched-font)
-- [User guide](#user-guide)
+- [Nerd Font](#nerd-font)
 
 ## Introduction
 
@@ -31,47 +28,9 @@ This ultra config solves below issues:
 
 ## Get started
 
-### MacOS/Linux
+Please refer to [dotfiles - Install](https://github.com/linrongbin16/dotfiles).
 
-> [!NOTE]
->
-> For MacOS please install [Xcode](https://developer.apple.com/xcode/) and [homebrew](https://brew.sh/) as pre-requirements.
-
-```bash
-git clone https://github.com/linrongbin16/lin.nvim ~/.nvim && cd ~/.nvim && ./install
-```
-
-And that's all of it.
-
-### Windows
-
-- [Enable developer mode](https://learn.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development#activate-developer-mode).
-- Install [Visual Studio](https://www.visualstudio.com/) with MSVC components:
-
-  - .NET Desktop Development
-  - Desktop development with C++
-
-  ![image](https://github.com/linrongbin16/lin.nvim/assets/6496887/bca811b5-8b1a-42c0-9283-c38e75f2f06a)
-
-- Install [7-zip](https://www.7-zip.org/).
-
-- Install [Python 3](https://www.python.org/downloads/) (Note: python 2 is no longer supported).
-
-- Install [Node.js](https://nodejs.org/en/download/package-manager).
-
-- Run below PowerShell commands with **Administration** permission:
-
-  ```powershell
-  # scoop
-  Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
-  irm get.scoop.sh | iex
-
-  git clone https://github.com/linrongbin16/lin.nvim $env:USERPROFILE\.nvim
-  cd $env:USERPROFILE\.nvim
-  .\install.ps1
-  ```
-
-### Nerd Font
+## Nerd Font
 
 Nerd font is mandatory for displaying icons. Please following below steps:
 

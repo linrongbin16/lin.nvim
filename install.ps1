@@ -1,9 +1,9 @@
 # Debug
 # Set-PSDebug -Trace 1
 
-$isArm = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture -eq [System.Runtime.InteropServices.Architecture]::Arm64
-
 $NVIM_HOME = "$env:USERPROFILE\.nvim"
+$DotFilesHome = "$HOME\.dotfiles"
+$DotFilesUrl = "https://github.com/linrongbin16/dotfiles"
 
 # utils {
 
@@ -12,26 +12,9 @@ function Info([string]$content)
   Write-Host "[lin.nvim] - $content"
 }
 
-function Err([string] $content)
+function Err([string]$content)
 {
   Info "error! $content"
-}
-
-function SkipInfo([string]$target)
-{
-  Info "'${target}' already exist, skip..."
-}
-
-function Install([string]$command, [string]$target)
-{
-  if (Get-Command -Name $target -ErrorAction SilentlyContinue)
-  {
-    SkipInfo $target
-  } else
-  {
-    Info "install '${target}' with command: '${command}'"
-    Invoke-Expression $command
-  }
 }
 
 # Test if symlink
@@ -54,72 +37,73 @@ function Backup([string]$src)
 
 # utils }
 
-function CoreDeps()
+function DotFilesUpstream()
 {
-  Install -command "scoop install 7zip" -target "7z"
-  Install -command "scoop install gzip" -target "gzip"
-  Install -command "scoop install unzip" -target "unzip"
-
-  scoop bucket add extras
-  scoop install mingw
-  scoop install microsoft-coreutils
-  scoop install coreutils
-  # scoop install uutils-coreutils
-  scoop install extras/vcredist2022
-
-  # shell
-  Install -command "scoop install which" -target "which"
-  Install -command "scoop install gawk" -target "awk"
-  Install -command "scoop install sed" -target "sed"
-
-  # c++ toolchain
-  if ($isArm) {
-    Install -command "scoop install llvm-arm64" -target "clang"
-  } else {
-    Install -command "scoop install llvm" -target "clang"
+  $url = git -C $DotFilesHome remote get-url origin 2>$null
+  if (-not $url)
+  {
+    return ""
   }
-  Install -command "scoop install make" -target "make"
-  Install -command "scoop install cmake" -target "cmake"
-
-  # download tools
-  Install -command "scoop install git" -target "git"
-  Install -command "scoop install curl" -target "curl"
-  Install -command "scoop install wget" -target "wget"
+  $url = $url.Trim()
+  $url = $url -replace '^git@github\.com:', 'https://github.com/'
+  $url = $url -replace '^ssh://git@github\.com/', 'https://github.com/'
+  $url = $url -replace '\.git$', ''
+  return $url.TrimEnd('/')
 }
 
-function JsDeps()
+function BackupDotFiles()
 {
-  Info 'install javascript runtimes'
-  Install -command "scoop install nodejs" -target "node"
-  # Install -command "scoop install bun" -target "bun"
-  # Install -command "scoop install deno" -target "deno"
+  $now = Get-Date -Format "yyyyMMdd-HHmmss.fff"
+  $dest = "$DotFilesHome.bak-$now"
+  Info "backup '$DotFilesHome' to '$dest'"
+  Move-Item -Path $DotFilesHome -Destination $dest
 }
 
-function GoDeps()
+function SyncDotFiles()
 {
-  Info 'install golang modern commands'
-  Install -command "scoop install go" -target "go"
-  Install -command "scoop install lazygit" -target "lazygit"
-  Install -command "scoop install fzf" -target "fzf"
+  if (Test-Path $DotFilesHome)
+  {
+    if ((DotFilesUpstream) -eq $DotFilesUrl)
+    {
+      Info "pull latest dotfiles from '$DotFilesUrl'"
+      git -C $DotFilesHome pull --ff-only
+      if ($LASTEXITCODE -ne 0)
+      {
+        Err "failed to pull dotfiles"
+        exit 1
+      }
+    }
+    else
+    {
+      BackupDotFiles
+    }
+  }
+  if (-not (Test-Path $DotFilesHome))
+  {
+    Info "clone dotfiles from '$DotFilesUrl'"
+    git clone $DotFilesUrl $DotFilesHome
+    if ($LASTEXITCODE -ne 0)
+    {
+      Err "failed to clone dotfiles"
+      exit 1
+    }
+  }
 }
 
-function RustDeps()
+function InstallDotFiles()
 {
-  Info 'install rust modern commands'
-  Install -command "scoop install rustup" -target "cargo"
-  Install -command "scoop install rustup" -target "rustc"
-  Install -command "scoop install fd" -target "fd"
-  Install -command "scoop install ripgrep" -target "rg"
-  Install -command "scoop install bat" -target "bat"
-  Install -command "scoop install eza" -target "eza"
-  Install -command "scoop install trashy" -target "trash"
-  # Install -command "cargo install --locked tree-sitter-cli" -target "tree-sitter"
-
-}
-
-function NeovimDeps()
-{
-  Install -command "scoop install neovim" -target "nvim"
+  SyncDotFiles
+  Info "install dotfiles"
+  Push-Location $DotFilesHome
+  try
+  {
+    & ./install.ps1
+  }
+  finally
+  {
+    Pop-Location
+  }
+  Set-Location $NVIM_HOME
 }
 
 function NvimConfig()
@@ -139,12 +123,7 @@ function NvimConfig()
 
 function Main()
 {
-  Info "install for Windows"
-  CoreDeps
-  JsDeps
-  GoDeps
-  RustDeps
-  NeovimDeps
+  InstallDotFiles
   NvimConfig
 }
 
